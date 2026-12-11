@@ -71,12 +71,22 @@ TOOLS = [
 
 TOOL_FUNCS = {"lookup_carc_code": lookup_carc_code, "lookup_remark_code": lookup_remark_code}
 
-SYSTEM = (
-    "You are a revenue cycle denial analyst. For each denial, identify the "
-    "root-cause category (authorization, coding, eligibility, timely filing, "
-    "medical necessity, patient responsibility), whether it is appealable, "
-    "and the single best next action. Be concise."
-)
+SYSTEM = """You are a revenue cycle denial analyst.
+For each denial, determine the root cause and next action.
+
+Respond with ONLY a JSON array, no other text, in this exact format:
+[
+  {
+    "claim_id": "string",
+    "denial_code": "string",
+    "remark_code": "string",
+    "category": "authorization | coding | eligibility | timely_filing | medical_necessity | patient_responsibility",
+    "appealable": true or false,
+    "confidence": number between 0 and 1,
+    "next_action": "string",
+    "rationale": "one sentence"
+  }
+]"""
 
 # --- 3. The agent loop. -------------------------------------------------------
 def run_agent(user_input: str, max_turns: int = 5) -> str:
@@ -114,10 +124,27 @@ def run_agent(user_input: str, max_turns: int = 5) -> str:
 
     return "Stopped: hit max_turns."
 
+def parse_json(text: str):
+    # Models sometimes wrap JSON in ```json ... ``` fences. Strip them.
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        cleaned = cleaned.split("\n", 1)[1]      # drop the opening ```json line
+        cleaned = cleaned.rsplit("```", 1)[0]    # drop the closing ```
+    return json.loads(cleaned)
 
 if __name__ == "__main__":
     answer = run_agent(
-        "Claim 88231 (Aetna, outpatient MRI, $2,140) was denied with CO-197 N143 "
-        "and claim 88245 (BCBS, office visit, $180) with CO-29 and no remark. Triage both."
+        "Claim 88231 (Aetna, outpatient MRI, $2,140) was denied with CO-197 N143"
+        "and claim 88245 (BCBS, office visit, $180) with CO-29 with no remark. Triage both."
     )
-    print("\n=== Agent answer ===\n" + answer)
+
+    try:
+        results = parse_json(answer)
+    except json.JSONDecodeError as e:
+        print("Could not parse JSON:", e)
+        print("Raw answer was:\n", answer)
+    else:
+        for r in results:
+            print(f"{r['claim_id']}: {r['category']} | "
+                  f"appealable={r['appealable']} | "
+                  f"confidence={r['confidence']} | {r['next_action']}")
