@@ -44,8 +44,8 @@ It's also a hands-on way for me to learn agent architecture. I come from 20+ yea
 ## Roadmap
 
 - [ ] **Phase 0: Fundamentals.** Agent loop, tool calling, structured output, token logging, first evals
-- [ ] **Phase 1: Data foundation.** Synthetic claims and remits (Synthea / CMS synthetic data), denial data model, data quality checks
-- [ ] **Phase 2: Triage agent.** Multiple tools, payer policy lookup, human approval step
+- [ ] **Phase 1: Data foundation.** Synthetic claims and remits (Synthea / CMS synthetic data), denial data model, payer-specific recourse-outcome history, data quality checks
+- [ ] **Phase 2: Triage agent.** Multiple tools, payer policy lookup, evidence-based recourse (appeal vs. reconsideration chosen from recent payer-specific success rates), human approval step
 - [ ] **Phase 3: MCP integration.** C# MCP server exposing denial data; natural-language queries from Claude Desktop
 - [ ] **Phase 4: Production readiness.** Eval suite (50–100 labeled cases), observability, cost model compared with manual FTE effort, role-based tool access, audit logging
 - [ ] **Phase 5: Stretch.** Separate triage and appeal agents; worklist prioritization

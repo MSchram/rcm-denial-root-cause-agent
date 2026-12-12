@@ -22,19 +22,38 @@ from pathlib import Path
 import anthropic
 
 client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
-MODEL = "claude-sonnet-5-5"
+MODEL = "claude-haiku-5-5"
+
+LOG_ENABLED = False  # set False to disable telemetry logging
+
+# Prompt caching. True = automatic caching: the API caches everything up to the
+# last cacheable block and reuses it on the next turn. Set False to compare.
+# Prompts under 512 tokens are not cached (no error; cache columns stay 0).
+ENABLE_CACHE = True
 
 # --- 0. Telemetry: one CSV row per model call. --------------------------------
 LOG_FILE = Path("agent_log.csv")
 
 # Fill these in from the pricing page (USD per 1 million tokens) to get a cost
 # column. Left as None, the cost column stays blank instead of showing a wrong number.
-PRICE_PER_MTOK_IN = None
-PRICE_PER_MTOK_OUT = None
+# USD per 1 million tokens for claude-sonnet-5-5, copied from the pricing page
+# (2026-12-12). When you change MODEL, copy that model's row into all four.
+if MODEL == "claude-sonnet-5-5":
+    PRICE_PER_MTOK_IN          = 2.00    # "Input"
+    PRICE_PER_MTOK_OUT         = 10.00   # "Output"
+    PRICE_PER_MTOK_CACHE_WRITE = 2.50    # "5m writes"
+    PRICE_PER_MTOK_CACHE_READ  = 0.10    # "Hits and refreshes"
+
+if MODEL == "claude-haiku-5-5":
+    PRICE_PER_MTOK_IN          = 0.10
+    PRICE_PER_MTOK_OUT         = 0.50
+    PRICE_PER_MTOK_CACHE_WRITE = 0.125
+    PRICE_PER_MTOK_CACHE_READ  = 0.01
 
 LOG_FIELDS = [
     "timestamp_utc", "run_id", "turn", "model", "stop_reason",
-    "input_tokens", "output_tokens", "latency_ms", "tool_calls", "est_cost_usd",
+    "input_tokens", "cache_write_tokens", "cache_read_tokens", "output_tokens",
+    "latency_ms", "tool_calls", "est_cost_usd",
 ]
 
 def log_turn(run_id: str, turn: int, response, latency_ms: int) -> None:
@@ -42,16 +61,21 @@ def log_turn(run_id: str, turn: int, response, latency_ms: int) -> None:
         f"{b.name}({json.dumps(b.input)})" if b.name != "record_triage" else b.name
         for b in response.content if b.type == "tool_use"
     ]
-    cost = ""
-    
-    if MODEL == "claude-sonnet-5-5":
-        PRICE_PER_MTOK_IN = 0.003  # Example price per million input tokens
-        PRICE_PER_MTOK_OUT = 0.004  # Example price per million output tokens
+    u = response.usage
+    # input_tokens does NOT include cached tokens; they are reported separately.
+    cache_write = getattr(u, "cache_creation_input_tokens", 0) or 0
+    cache_read = getattr(u, "cache_read_input_tokens", 0) or 0
 
-    if PRICE_PER_MTOK_IN is not None and PRICE_PER_MTOK_OUT is not None:
-        cost = round(
-            response.usage.input_tokens / 1e6 * PRICE_PER_MTOK_IN
-            + response.usage.output_tokens / 1e6 * PRICE_PER_MTOK_OUT, 6)
+    cost = ""
+    prices = (PRICE_PER_MTOK_IN, PRICE_PER_MTOK_OUT,
+              PRICE_PER_MTOK_CACHE_WRITE, PRICE_PER_MTOK_CACHE_READ)
+    if all(p is not None for p in prices):
+        cost = round((
+            u.input_tokens * PRICE_PER_MTOK_IN
+            + cache_write * PRICE_PER_MTOK_CACHE_WRITE
+            + cache_read * PRICE_PER_MTOK_CACHE_READ
+            + u.output_tokens * PRICE_PER_MTOK_OUT
+        ) / 1e6, 6)
 
     is_new = not LOG_FILE.exists()
     with LOG_FILE.open("a", newline="", encoding="utf-8") as f:
@@ -64,8 +88,10 @@ def log_turn(run_id: str, turn: int, response, latency_ms: int) -> None:
             "turn": turn,
             "model": MODEL,
             "stop_reason": response.stop_reason,
-            "input_tokens": response.usage.input_tokens,
-            "output_tokens": response.usage.output_tokens,
+            "input_tokens": u.input_tokens,
+            "cache_write_tokens": cache_write,
+            "cache_read_tokens": cache_read,
+            "output_tokens": u.output_tokens,
             "latency_ms": latency_ms,
             "tool_calls": "; ".join(tool_calls),
             "est_cost_usd": cost,
@@ -172,19 +198,28 @@ def run_agent(user_input: str, max_turns: int = 6) -> list[dict]:
     run_id = uuid.uuid4().hex[:8]  # groups all turns of one run in the log
 
     for turn in range(max_turns):
-        start = time.perf_counter()
-        response = client.messages.create(
+        request = dict(
             model=MODEL,
             max_tokens=2048,
             system=SYSTEM,
             tools=TOOLS,
             messages=messages,
         )
-        latency_ms = int((time.perf_counter() - start) * 1000)
-        log_turn(run_id, turn + 1, response, latency_ms)
+        if ENABLE_CACHE:
+            request["cache_control"] = {"type": "ephemeral"}  # 5-minute cache
 
+        start = time.perf_counter()
+        response = client.messages.create(**request)
+        latency_ms = int((time.perf_counter() - start) * 1000)
+
+        if LOG_ENABLED:
+            log_turn(run_id, turn + 1, response, latency_ms)
+
+        u = response.usage
         print(f"\n[turn {turn + 1}] stop_reason={response.stop_reason} "
-              f"tokens in/out={response.usage.input_tokens}/{response.usage.output_tokens}")
+              f"tokens in/out={u.input_tokens}/{u.output_tokens} "
+              f"cache write/read={getattr(u, 'cache_creation_input_tokens', 0) or 0}"
+              f"/{getattr(u, 'cache_read_input_tokens', 0) or 0}")
 
         # Final answer? If the model called record_triage, we're done.
         for block in response.content:
@@ -224,4 +259,5 @@ if __name__ == "__main__":
               f"appealable={r['appealable']} | "
               f"confidence={r['confidence']} | {r['next_action']}")
 
+if LOG_ENABLED:
     print(f"\nTelemetry appended to {LOG_FILE.resolve()}")
