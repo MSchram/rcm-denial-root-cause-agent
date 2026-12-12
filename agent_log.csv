@@ -1,0 +1,3 @@
+timestamp_utc,run_id,turn,model,stop_reason,input_tokens,output_tokens,latency_ms,tool_calls,est_cost_usd
+2026-12-11T21:57:32+00:00,79954b2e,1,claude-sonnet-5-5,tool_use,878,107,1596,"lookup_carc_code({""code"": ""CO-197""}); lookup_carc_code({""code"": ""CO-29""})",
+2026-12-11T21:57:35+00:00,79954b2e,2,claude-sonnet-5-5,tool_use,1113,438,3272,record_triage,

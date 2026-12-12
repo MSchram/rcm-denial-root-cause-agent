@@ -12,11 +12,64 @@ Setup:
     python phase0_agent.py
 """
 
+import csv
 import json
+import time
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
+
 import anthropic
 
 client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
 MODEL = "claude-sonnet-5-5"
+
+# --- 0. Telemetry: one CSV row per model call. --------------------------------
+LOG_FILE = Path("agent_log.csv")
+
+# Fill these in from the pricing page (USD per 1 million tokens) to get a cost
+# column. Left as None, the cost column stays blank instead of showing a wrong number.
+PRICE_PER_MTOK_IN = None
+PRICE_PER_MTOK_OUT = None
+
+LOG_FIELDS = [
+    "timestamp_utc", "run_id", "turn", "model", "stop_reason",
+    "input_tokens", "output_tokens", "latency_ms", "tool_calls", "est_cost_usd",
+]
+
+def log_turn(run_id: str, turn: int, response, latency_ms: int) -> None:
+    tool_calls = [
+        f"{b.name}({json.dumps(b.input)})" if b.name != "record_triage" else b.name
+        for b in response.content if b.type == "tool_use"
+    ]
+    cost = ""
+    
+    if MODEL == "claude-sonnet-5-5":
+        PRICE_PER_MTOK_IN = 0.003  # Example price per million input tokens
+        PRICE_PER_MTOK_OUT = 0.004  # Example price per million output tokens
+
+    if PRICE_PER_MTOK_IN is not None and PRICE_PER_MTOK_OUT is not None:
+        cost = round(
+            response.usage.input_tokens / 1e6 * PRICE_PER_MTOK_IN
+            + response.usage.output_tokens / 1e6 * PRICE_PER_MTOK_OUT, 6)
+
+    is_new = not LOG_FILE.exists()
+    with LOG_FILE.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=LOG_FIELDS)
+        if is_new:
+            writer.writeheader()
+        writer.writerow({
+            "timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "run_id": run_id,
+            "turn": turn,
+            "model": MODEL,
+            "stop_reason": response.stop_reason,
+            "input_tokens": response.usage.input_tokens,
+            "output_tokens": response.usage.output_tokens,
+            "latency_ms": latency_ms,
+            "tool_calls": "; ".join(tool_calls),
+            "est_cost_usd": cost,
+        })
 
 # --- 1. Lookup tool: plain Python that YOUR code runs. ------------------------
 CARC_CODES = {
@@ -27,20 +80,11 @@ CARC_CODES = {
     "PR-1":   "Deductible amount.",
 }
 
-RARC_CODES = {
-    "N143": "The patient was not in a hospice program during all or part of the service dates billed.",
-    "N150": "Missing/incomplete/invalid model number.",
-}
-
 def lookup_carc_code(code: str) -> dict:
     code = code.upper().strip()
     return {"code": code, "description": CARC_CODES.get(code, "Unknown code")}
 
-def lookup_rarc_code(code: str) -> dict:
-    code = code.upper().strip()
-    return {"code": code, "description": RARC_CODES.get(code, "Unknown code")}
-
-TOOL_FUNCS = {"lookup_carc_code": lookup_carc_code, "lookup_rarc_code": lookup_rarc_code}
+TOOL_FUNCS = {"lookup_carc_code": lookup_carc_code}
 
 # --- 2. Tool schemas: what the model sees. ------------------------------------
 LOOKUP_TOOL = {
@@ -125,8 +169,10 @@ def normalize_results(results) -> list[dict]:
 # --- 3. The agent loop. -------------------------------------------------------
 def run_agent(user_input: str, max_turns: int = 6) -> list[dict]:
     messages = [{"role": "user", "content": user_input}]
+    run_id = uuid.uuid4().hex[:8]  # groups all turns of one run in the log
 
     for turn in range(max_turns):
+        start = time.perf_counter()
         response = client.messages.create(
             model=MODEL,
             max_tokens=2048,
@@ -134,6 +180,9 @@ def run_agent(user_input: str, max_turns: int = 6) -> list[dict]:
             tools=TOOLS,
             messages=messages,
         )
+        latency_ms = int((time.perf_counter() - start) * 1000)
+        log_turn(run_id, turn + 1, response, latency_ms)
+
         print(f"\n[turn {turn + 1}] stop_reason={response.stop_reason} "
               f"tokens in/out={response.usage.input_tokens}/{response.usage.output_tokens}")
 
@@ -165,8 +214,8 @@ def run_agent(user_input: str, max_turns: int = 6) -> list[dict]:
 
 if __name__ == "__main__":
     results = run_agent(
-        "Claim 88231 (Aetna, outpatient MRI, $2,140) was denied with CO-197 and remark N143 "
-        "and claim 88245 (BCBS, office visit, $180) with CO-29 and no remark. Triage both."
+        "Claim 88231 (Aetna, outpatient MRI, $2,140) was denied with CO-197 "
+        "and claim 88245 (BCBS, office visit, $180) with CO-29. Triage both."
     )
 
     print("\n=== Triage results ===")
@@ -174,3 +223,5 @@ if __name__ == "__main__":
         print(f"{r['claim_id']}: {r['category']} | "
               f"appealable={r['appealable']} | "
               f"confidence={r['confidence']} | {r['next_action']}")
+
+    print(f"\nTelemetry appended to {LOG_FILE.resolve()}")
