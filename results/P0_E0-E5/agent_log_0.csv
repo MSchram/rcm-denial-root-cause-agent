@@ -1,5 +1,0 @@
-Run,Model,Cache,Turns,Tokens (in/out),Cost per run,Cost per denial
-baseline,Sonnet 5.5,off,5,1991/522.4,0.009206,0.004603
-cached,Sonnet 5.5,on,5,6/536,0.0061034,0.0030517
-haiku,Haiku 5.5,off,5,1991/950.6,0.000674,0.000337
-haiku,Haiku 5.5,on,5,6/894.2,0.0004934,0.0002467
