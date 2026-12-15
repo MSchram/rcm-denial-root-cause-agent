@@ -2,7 +2,7 @@
 
 **An AI agent for healthcare revenue cycle denial triage, built on the Claude Platform.**
 
-Denial Desk reads claim denial data, classifies each denial by root cause, checks payer rules, and recommends the next best action: appeal, correct and resubmit, or write off. A human approves every action. Nothing is submitted automatically.
+Denial Desk reads claim denial data, classifies each denial by root cause, checks payer rules, and recommends the next best action: appeal, correct and resubmit, or write off. The agent recommends; a person decides. It never submits, sends or writes off anything on its own.
 
 > **Status:** Phase 0 (agent fundamentals) complete. Phase 1 (data foundation) next. All data is **synthetic**, and no PHI is used anywhere in this project.
 
@@ -35,7 +35,7 @@ It's also a hands-on way for me to learn agent architecture. I come from 20+ yea
                           │                       get_payer_policy,
                           │                       get_denial, draft_appeal
                           ▼
-                Structured recommendation ──▶ Human approval ──▶ Audit log
+                Structured recommendation ──▶ Human decision ──▶ Audit log
                           │
                           ▼
               Telemetry: tokens, latency, tool calls, cost per denial
