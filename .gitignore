@@ -1,1 +1,13 @@
+# Environment and secrets
 .venv/
+__pycache__/
+*.pyc
+.env
+
+# Generated output
+*.csv
+eval_results_*.xlsx
+
+# results/: keep only the curated Markdown write-ups
+results/*
+!results/*.md
