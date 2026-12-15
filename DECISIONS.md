@@ -2,7 +2,7 @@
 
 A running record of design decisions, the trade-offs behind them, and what I'd tell a team or an executive about each one. Newest entries go at the bottom of each phase.
 
-**Format:** each decision lists its context, the decision, the alternatives considered, the trade-offs and the leadership takeaway. *Fill in "Observed" with what actually happened when you ran it.*
+**Format:** each decision lists its context, the decision, the alternatives considered, the trade-offs and the leadership takeaway.
 
 ---
 
@@ -61,7 +61,7 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 **Date:** 2026-12-11
 **Context:** Cost and performance can't be managed without measurement. Agent loops make several model calls per task.
 **Decision:** Append one row per model call to `agent_log.csv`: run ID, turn, stop reason, token counts, latency, tool calls and estimated cost. Prices are left blank until confirmed, so the log never shows a made-up number.
-**Observed:** *(fill in: tokens and turns per run; note that input tokens grow each turn because the full history is resent)*
+**Observed:** Denials were always triaged in two turns, and cost was minimal compared with FTE costs for a preliminary evaluation.
 **Takeaway:** Build observability in from the start. Cost per denial is the metric that decides whether this would replace or support FTE effort.
 
 ### D-008: Make the cost estimate account for prompt caching
@@ -113,7 +113,7 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 **Date:** 2026-12-12
 **Context:** Haiku was faster on lookup turns (short output) but slower on `record_triage` (long output), and it wrote about 80% more output overall. One uncached Haiku run had a spike in both output and latency on `record_triage`.
 **Decision:** (1) Tighten the output: one-sentence rationale, concise `next_action`, a lower `max_tokens`. (2) Report median and maximum alongside averages. (3) Log the `record_triage` content so outliers can be examined.
-**Observed:** *(fill in after tightening the output: change in output tokens, latency and cost per model)*
+**Observed:** Not yet measured. Output tightening is planned for Phase 1.
 **Takeaway:** For agents, output tokens are the main lever on cost and latency, and averages hide outliers.
 
 ### D-014: Expand the denial category list from 6 to 12 to match real RCM root causes
@@ -126,7 +126,7 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 
 ### D-015: Fix the tools, not the model: RARC lookup and code normalization
 **Date:** 2026-12-14
-**Context:** In the first 10-case eval, Haiku called `lookup_carc_code` with RARC codes (e.g. N30, MA04) and retried group-code variations (e.g. CO-27 vs. PR-27). Each failed lookup added a turn, and every turn resends the full conversation. Haiku also had significantly longer latency, and appeared to cost more per case than Sonnet. That cost comparison is unreliable, though: the live log priced Haiku runs at Sonnet rates (see D-016). Re-check it with `summarize_log.py`. Other findings: Sonnet reported higher average confidence; Haiku differed from Sonnet on `appealable` in 3 cases, usually with a similar answer but more nuance.
+**Context:** In the first 10-case eval, Haiku called `lookup_carc_code` with RARC codes (e.g. N30, MA04) and retried group-code variations (e.g. CO-27 vs. PR-27). Runs still completed in two turns, but the extra lookups added tool calls, tool results and tokens to each run. Haiku also had significantly longer latency, and appeared to cost more per case than Sonnet. That cost comparison is unreliable, though: the live log priced Haiku runs at Sonnet rates (see D-016). Re-check it with `summarize_log.py`. Other findings: Sonnet reported higher average confidence; Haiku differed from Sonnet on `appealable` in 3 cases, usually with a similar answer but more nuance.
 **Decision:**
 1. Add a `lookup_rarc_code` tool (switchable via `ENABLE_RARC_TOOL` / `--no-rarc`).
 2. Make `lookup_carc_code` accept any form of the code (`CO-27`, `PR-27`, `27`, `CARC 27`) and return the group code's meaning.
@@ -134,8 +134,8 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 4. Tighten tool descriptions ("call once per denial; do not retry variations").
 5. Log `rarc_tool` and lookups per run, so each configuration can be compared.
 **Plan:** Re-run the eval with the RARC tool and caching on, then with caching off (`--no-cache`), and compare accuracy, lookups per case, turns, cost and latency against the first run.
-**Observed (2026-12-15):** After the fixes, Haiku's latency matched Sonnet's despite more output tokens, and Haiku cost about 7% of Sonnet overall. Without the extra turns, its lower per-token price shows through. Category accuracy was equal (22/24 each with cache on, 23/24 each with cache off).
-**Takeaway:** How a tool is designed changes the agent's behavior. Vague tool contracts and unhelpful error messages turn into extra turns, and extra turns turn into cost and latency, especially for smaller models. A cheaper model only saves money if the tools keep it efficient.
+**Observed (2026-12-15):** After the fixes, Haiku's latency matched Sonnet's despite more output tokens, and Haiku cost about 7% of Sonnet overall. Without the extra lookups, its lower per-token price shows through. Category accuracy was equal (22/24 each with cache on, 23/24 each with cache off).
+**Takeaway:** How a tool is designed changes the agent's behavior. Vague tool contracts and unhelpful error messages turn into extra tool calls and tokens, and those turn into cost and latency, especially for smaller models. A cheaper model only saves money if the tools keep it efficient.
 
 ### D-016: One price table, keyed by model, shared by every script
 **Date:** 2026-12-14
@@ -155,13 +155,19 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 **Decision:** Use `claude-haiku-5-5` as the default model. Keep Sonnet available for comparison runs, and revisit if Phase 2 (outcome-based recourse, larger context) changes the picture.
 **Alternatives:** Stay on Sonnet "to be safe." Rejected, because the evidence shows no accuracy benefit at about 14× the cost.
 **Trade-off:** Results come from a small eval (24 cases, one run per configuration) and an unblinded single reviewer, so they need confirming at larger scale.
-**Takeaway:** Choose the cheapest model that meets the quality bar, and prove it with an eval rather than assuming the larger model is better. Here, tool design (D-015) is what made the smaller model viable: before the fixes, Haiku's extra turns erased its price advantage.
+**Takeaway:** Choose the cheapest model that meets the quality bar, and prove it with an eval rather than assuming the larger model is better. Here, tool design (D-015) is what made the smaller model viable: before the fixes, Haiku's extra lookups erased its price advantage.
 
 ### D-018: Treat small accuracy differences as noise until runs are repeated
 **Date:** 2026-12-15
 **Context:** Accuracy was 22/24 with cache on and 23/24 with cache off for both models, and the cases missed differed between runs. Caching doesn't change what the model generates, so the difference is run-to-run variation.
 **Decision:** Before drawing conclusions from differences of one or two cases, repeat each configuration (e.g. 3 runs) and report the range. Track which cases flip between runs; they point to ambiguous context or labels.
-**Takeaway:** Agent outputs vary from run to run. An eval reports a range, not a single number, the same way an SLA reports a percentile rather than one measurement. Categories should match the work queues and owners that act on them (front-end registration, COB, utilization management, HIM/documentation), so the agent's output can route work. The same principle applies to SLAs: an average that looks fine can hide the slow cases a person actually waits on.
+**Takeaway:** Agent outputs vary from run to run. An eval reports a range, not a single number, the same way an SLA reports a percentile rather than one measurement.
+
+### D-019: Save the full structured output for every run
+**Date:** 2026-12-15
+**Context:** The `record_triage` output existed only in memory. The terminal showed a formatted, pipe-delimited summary of 5 of the 7 fields, and `agent_log.csv` recorded only that `record_triage` was called. Inspecting the actual output meant printing it by hand.
+**Decision:** Append each run's full output to `triage_output.jsonl` (one JSON object per line: timestamp, `run_id`, model, input, results). Print the structured output in the terminal as well as the summary. The file is generated output and stays out of git.
+**Takeaway:** Keep the decision, its inputs and its cost together and traceable. `run_id` joins each recommendation to its telemetry. This is what an audit trail and a future worklist or dashboard will need. Categories should match the work queues and owners that act on them (front-end registration, COB, utilization management, HIM/documentation), so the agent's output can route work. The same principle applies to SLAs: an average that looks fine can hide the slow cases a person actually waits on.
 
 ---
 
@@ -170,18 +176,3 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 - For recourse history: what lookback window and minimum sample size count as "recent, similar" evidence? How similar is similar enough (same payer + code + service type, or also plan or region)?
 - Which denial category should be the first to go end to end in Phase 2? *(Leaning toward authorization.)*
 - DuckDB or Snowflake for Phase 1? *(Snowflake would add Openflow experience; DuckDB is faster to set up.)*
-
----
-
-## Template
-
-```
-### D-0XX: <title>
-**Date:**
-**Context:**
-**Decision:**
-**Alternatives:**
-**Trade-off:**
-**Observed:**
-**Takeaway:**
-```
