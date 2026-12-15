@@ -77,10 +77,25 @@ It's also a hands-on way for me to learn agent architecture. I come from 20+ yea
 ```bash
 git clone <repo-url> && cd denial-desk
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install anthropic
-export ANTHROPIC_API_KEY="sk-ant-..."               # never commit your key
-python phase0_agent.py
+pip install -r requirements.txt
+export ANTHROPIC_API_KEY="sk-ant-..."               # Windows PowerShell: $env:ANTHROPIC_API_KEY="sk-ant-..."
+python phase0_agent.py                              # single triage run
+python eval_agent.py eval_cases_hard.xlsx claude-sonnet-5-5 claude-haiku-5-5   # evaluation
+python summarize_log.py agent_log.csv 1             # cost, tokens, latency by configuration
 ```
+
+## Repository contents
+
+| File | Purpose |
+|---|---|
+| `phase0_agent.py` | The agent: tool loop, CARC/RARC lookups, structured output, telemetry |
+| `pricing.py` | Model prices (single source for all cost calculations) |
+| `eval_agent.py` | Runs labeled cases from Excel through one or more models and scores accuracy |
+| `summarize_log.py` | Rolls the telemetry log up into cost, tokens, turns and latency per configuration |
+| `eval_cases.xlsx` | 10 baseline denial scenarios (BCBS TN, Michigan Medicaid, Noridian/Medicare) |
+| `eval_cases_hard.xlsx` | 24 harder, expert-reviewed cases with label rationale |
+| `results/phase0_summary.md` | Phase 0 results and findings |
+| `DECISIONS.md` | Design decisions and trade-offs |
 
 ## Decision log
 

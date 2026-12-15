@@ -1,0 +1,14 @@
+# Environment and secrets
+.venv/
+__pycache__/
+.env
+
+# Generated output (raw telemetry and per-run eval workbooks)
+agent_log.csv
+*.csv
+eval_results_*.xlsx
+
+# Curated results are kept
+!results/
+!results/*.md
+!results/*.xlsx
