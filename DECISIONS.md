@@ -2,7 +2,7 @@
 
 A running record of design decisions, the trade-offs behind them, and what I'd tell a team or an executive about each one. Newest entries go at the bottom of each phase.
 
-**Format:** each decision lists its context, the decision, the alternatives considered, the trade-offs and the leadership takeaway. *Fill in "Observed" with what actually happened when you ran it.*
+**Format:** each decision lists its context, the decision, the alternatives considered, the trade-offs and the leadership takeaway.
 
 ---
 
