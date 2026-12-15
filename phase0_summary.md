@@ -32,3 +32,31 @@
 - Run the 10-case eval on both models and add an accuracy column.
 - Try tightening the output (shorter rationale, a capped `max_tokens`), since output is now the largest cost.
 - Re-measure caching in Phase 2, when the stable context grows.
+
+---
+
+# Exercise 6 Results: Accuracy on 24 Hard Cases
+
+**Date:** 2026-12-15
+**Eval set:** `eval_cases_hard.xlsx`. 24 synthetic denials across commercial, Medicaid and Medicare payers, with codes only (no RARC descriptions), misleading group codes, generic CARCs, a CARC missing from the lookup table and debatable root causes. The answer key was drafted by Claude and reviewed and finalized by an RCM subject-matter expert (12 categories).
+**Tools:** CARC and RARC lookups, with code normalization (D-015).
+
+| Configuration | Sonnet 5.5 accuracy | Haiku 5.5 accuracy | Shared misses | Latency | Haiku cost vs. Sonnet |
+|---|---|---|---|---|---|
+| Cache on | 22/24 (92%) | 22/24 (92%) | 1 | About the same | ~7% |
+| Cache off | 23/24 (96%) | 23/24 (96%) | 0 | About the same | ~7% |
+
+## Findings
+
+8. **The models are equally accurate on categories:** 92–96% on the hard set (and 10/10 each on the original 10 scenarios).
+9. **Haiku's guidance was better in 5 of 6 cases where the models differed.** On the cases where they disagreed on appealability or category, the expert reviewer preferred Haiku's answer in 5 of 6. It consistently gave more nuanced, justified guidance on appeal vs. reconsideration vs. corrected-claim resubmission.
+10. **Haiku cost about 7% of Sonnet (roughly 14× cheaper) at about the same latency.** After the tool fixes, its extra lookups and turns no longer offset its lower prices.
+11. **The accuracy difference between the cache-on and cache-off runs is run-to-run variation, not caching.** Caching doesn't change what the model generates; the cases missed differed between runs. With 24 cases, one case is about 4 points, so repeated runs are needed before reading small differences.
+
+## Conclusion
+**Haiku 5.5 is the better default model for this task:** the same category accuracy, better recourse guidance in expert review, about 7% of Sonnet's cost and comparable latency. See D-017.
+
+## Caveats
+- Small sample (24 cases, one run per configuration).
+- The quality comparison was judged by one reviewer, who knew which model produced each answer.
+- Synthetic data; real remits are messier.

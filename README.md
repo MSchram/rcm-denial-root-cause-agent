@@ -4,7 +4,7 @@
 
 Denial Desk reads claim denial data, classifies each denial by root cause, checks payer rules, and recommends the next best action: appeal, correct and resubmit, or write off. A human approves every action. Nothing is submitted automatically.
 
-> **Status:** Work in progress. Phase 0 (agent fundamentals) is underway. All data is **synthetic**, and no PHI is used anywhere in this project.
+> **Status:** Phase 0 (agent fundamentals) complete. Phase 1 (data foundation) next. All data is **synthetic**, and no PHI is used anywhere in this project.
 
 ---
 
@@ -43,7 +43,7 @@ It's also a hands-on way for me to learn agent architecture. I come from 20+ yea
 
 ## Roadmap
 
-- [ ] **Phase 0: Fundamentals.** Agent loop, tool calling, structured output, token logging, first evals
+- [x] **Phase 0: Fundamentals.** Agent loop, tool calling, structured output, token logging, first evals
 - [ ] **Phase 1: Data foundation.** Synthetic claims and remits (Synthea / CMS synthetic data), denial data model, payer-specific recourse-outcome history, data quality checks
 - [ ] **Phase 2: Triage agent.** Multiple tools, payer policy lookup, evidence-based recourse (appeal vs. reconsideration chosen from recent payer-specific success rates), human approval step
 - [ ] **Phase 3: MCP integration.** C# MCP server exposing denial data; natural-language queries from Claude Desktop
@@ -60,13 +60,17 @@ It's also a hands-on way for me to learn agent architecture. I come from 20+ yea
 
 ## Results
 
-*To be added as phases are completed.*
+**Phase 0 (complete).** Full details are in [`results/phase0_summary.md`](results/phase0_summary.md).
 
-| Metric | Value |
-|---|---|
-| Classification accuracy (eval set) | — |
-| Avg. cost per denial triaged | — |
-| Avg. latency per denial | — |
+| Metric | Sonnet 5.5 | Haiku 5.5 |
+|---|---|---|
+| Category accuracy, 24 hard cases | 92–96% | 92–96% |
+| Recourse guidance preferred by expert (where models differed) | 1 of 6 | 5 of 6 |
+| Relative cost per denial | 1.0× | ~0.07× |
+| Latency | about the same | about the same |
+| Cost reduction from prompt caching | 34% | 27% |
+
+**Decision:** Haiku 5.5 is the default model (see [D-017](DECISIONS.md)).
 
 ## Getting started
 

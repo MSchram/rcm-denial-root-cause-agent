@@ -1,97 +1,99 @@
-timestamp_utc,run_id,turn,model,cache_enabled,rarc_tool,stop_reason,input_tokens,cache_write_tokens,cache_read_tokens,output_tokens,latency_ms,tool_calls,est_cost_usd
-2026-12-15T03:39:38+00:00,e0055cfc,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1126,0,0,106,1355,"lookup_carc_code({""code"": ""PR-27""}); lookup_rarc_code({""code"": ""N30""})",0.003312
-2026-12-15T03:39:41+00:00,e0055cfc,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1388,0,0,386,3523,record_triage,0.006636
-2026-12-15T03:39:43+00:00,aaefcc25,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1118,0,0,107,1467,"lookup_carc_code({""code"": ""CO-31""}); lookup_rarc_code({""code"": ""MA61""})",0.003306
-2026-12-15T03:39:46+00:00,aaefcc25,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1407,0,0,288,2854,record_triage,0.005694
-2026-12-15T03:39:47+00:00,fb539207,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1128,0,0,106,1137,"lookup_carc_code({""code"": ""CO-22""}); lookup_rarc_code({""code"": ""N598""})",0.003316
-2026-12-15T03:39:49+00:00,fb539207,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1412,0,0,258,2377,record_triage,0.005404
-2026-12-15T03:39:50+00:00,8fae4cd0,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1134,0,0,107,1042,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""MA04""})",0.003338
-2026-12-15T03:39:53+00:00,8fae4cd0,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1433,0,0,275,2586,record_triage,0.005616
-2026-12-15T03:39:54+00:00,35fe4b54,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1147,0,0,157,1005,"lookup_carc_code({""code"": ""CO-109""}); lookup_rarc_code({""code"": ""N538""}); lookup_rarc_code({""code"": ""N193""})",0.003864
-2026-12-15T03:39:59+00:00,35fe4b54,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1588,0,0,558,4308,record_triage,0.008756
-2026-12-15T03:40:00+00:00,1bc125f9,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1129,0,0,106,1258,"lookup_carc_code({""code"": ""CO-197""}); lookup_rarc_code({""code"": ""N210""})",0.003318
-2026-12-15T03:40:03+00:00,1bc125f9,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1412,0,0,311,3034,record_triage,0.005934
-2026-12-15T03:40:04+00:00,cc1d0fa9,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1134,0,0,106,975,"lookup_carc_code({""code"": ""CO-198""}); lookup_rarc_code({""code"": ""N351""})",0.003328
-2026-12-15T03:40:08+00:00,cc1d0fa9,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1424,0,0,467,4303,record_triage,0.007518
-2026-12-15T03:40:10+00:00,27e0ad49,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1125,0,0,106,1169,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""N115""})",0.00331
-2026-12-15T03:40:13+00:00,27e0ad49,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1417,0,0,350,3130,record_triage,0.006334
-2026-12-15T03:40:13+00:00,a0da7c5d,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1120,0,0,106,687,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""M127""})",0.0033
-2026-12-15T03:40:16+00:00,a0da7c5d,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1402,0,0,299,2108,record_triage,0.005794
-2026-12-15T03:40:16+00:00,e4f22b34,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1116,0,0,106,884,"lookup_carc_code({""code"": ""CO-252""}); lookup_rarc_code({""code"": ""M23""})",0.003292
-2026-12-15T03:40:18+00:00,e4f22b34,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1395,0,0,251,2047,record_triage,0.0053
-2026-12-15T03:40:20+00:00,0f2897c1,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1113,0,0,106,1095,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""N382""})",0.003286
-2026-12-15T03:40:22+00:00,0f2897c1,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1400,0,0,245,1916,record_triage,0.00525
-2026-12-15T03:40:23+00:00,08eafe93,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1123,0,0,158,1072,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""MA130""}); lookup_rarc_code({""code"": ""M76""})",0.003826
-2026-12-15T03:40:25+00:00,08eafe93,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1566,0,0,259,1964,record_triage,0.005722
-2026-12-15T03:40:26+00:00,2ab12a33,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1135,0,0,106,1130,"lookup_carc_code({""code"": ""CO-197""}); lookup_rarc_code({""code"": ""N54""})",0.00333
-2026-12-15T03:40:28+00:00,2ab12a33,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1427,0,0,252,2150,record_triage,0.005374
-2026-12-15T03:40:29+00:00,9e24b2a2,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1138,0,0,55,1264,"lookup_carc_code({""code"": ""CO-11""})",0.002826
-2026-12-15T03:40:32+00:00,9e24b2a2,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1279,0,0,260,2312,record_triage,0.005158
-2026-12-15T03:40:32+00:00,734933a2,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1134,0,0,106,817,"lookup_carc_code({""code"": ""CO-167""}); lookup_rarc_code({""code"": ""N386""})",0.003328
-2026-12-15T03:40:40+00:00,734933a2,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1424,0,0,1027,8128,record_triage,0.013118
-2026-12-15T03:40:41+00:00,5061fddf,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1143,0,0,106,860,"lookup_carc_code({""code"": ""CO-4""}); lookup_rarc_code({""code"": ""N56""})",0.003346
-2026-12-15T03:40:45+00:00,5061fddf,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1437,0,0,534,4035,record_triage,0.008214
-2026-12-15T03:40:46+00:00,56134be1,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1115,0,0,55,873,"lookup_carc_code({""code"": ""CO-236""})",0.00278
-2026-12-15T03:40:51+00:00,56134be1,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1293,0,0,569,4863,record_triage,0.008276
-2026-12-15T03:40:52+00:00,3effbd7a,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1135,0,0,55,809,"lookup_carc_code({""code"": ""PR-26""})",0.00282
-2026-12-15T03:40:55+00:00,3effbd7a,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1259,0,0,262,2479,record_triage,0.005138
-2026-12-15T03:40:55+00:00,fafc4a04,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1152,0,0,107,800,"lookup_carc_code({""code"": ""CO-22""}); lookup_rarc_code({""code"": ""MA92""})",0.003374
-2026-12-15T03:40:58+00:00,fafc4a04,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1434,0,0,331,2710,record_triage,0.006178
-2026-12-15T03:40:59+00:00,57b88a24,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1108,0,0,55,891,"lookup_carc_code({""code"": ""CO-288""})",0.002766
-2026-12-15T03:41:01+00:00,57b88a24,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1237,0,0,280,2536,record_triage,0.005274
-2026-12-15T03:41:02+00:00,fef80395,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1151,0,0,55,603,"lookup_carc_code({""code"": ""CO-29""})",0.002852
-2026-12-15T03:41:04+00:00,fef80395,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1285,0,0,290,2163,record_triage,0.00547
-2026-12-15T03:41:05+00:00,3dd1440d,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1144,0,0,158,1029,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""N115""}); lookup_carc_code({""code"": ""CO-45""})",0.003868
-2026-12-15T03:41:10+00:00,3dd1440d,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1615,0,0,536,4215,record_triage,0.00859
-2026-12-15T03:41:11+00:00,539fa66b,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1113,0,0,106,1152,"lookup_carc_code({""code"": ""CO-181""}); lookup_rarc_code({""code"": ""N56""})",0.003286
-2026-12-15T03:41:16+00:00,539fa66b,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1400,0,0,580,5211,record_triage,0.0086
-2026-12-15T03:41:17+00:00,680ec13e,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1104,0,0,55,596,"lookup_carc_code({""code"": ""PR-1""})",0.002758
-2026-12-15T03:41:18+00:00,680ec13e,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1221,0,0,201,1546,record_triage,0.004452
-2026-12-15T03:41:19+00:00,81749fe2,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1126,0,0,153,792,"lookup_carc_code({""code"": ""PR-27""}); lookup_rarc_code({""code"": ""N30""})",0.000189
-2026-12-15T03:41:23+00:00,81749fe2,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1435,0,0,829,4339,record_triage,0.000558
-2026-12-15T03:41:24+00:00,ec62ed0b,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1118,0,0,137,824,"lookup_carc_code({""code"": ""CO-31""}); lookup_rarc_code({""code"": ""MA61""})",0.00018
-2026-12-15T03:41:27+00:00,ec62ed0b,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1437,0,0,590,3246,record_triage,0.000439
-2026-12-15T03:41:28+00:00,56557127,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1128,0,0,145,920,"lookup_carc_code({""code"": ""CO-22""}); lookup_rarc_code({""code"": ""N598""})",0.000185
-2026-12-15T03:41:32+00:00,56557127,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1451,0,0,647,3497,record_triage,0.000469
-2026-12-15T03:41:33+00:00,a6b4b9c4,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1134,0,0,181,978,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""MA04""})",0.000204
-2026-12-15T03:41:37+00:00,a6b4b9c4,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1507,0,0,749,3831,record_triage,0.000525
-2026-12-15T03:41:39+00:00,d32bee8b,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1147,0,0,200,2264,"lookup_carc_code({""code"": ""CO-109""}); lookup_rarc_code({""code"": ""N538""}); lookup_rarc_code({""code"": ""N193""})",0.000215
-2026-12-15T03:41:47+00:00,d32bee8b,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1631,0,0,1439,7711,record_triage,0.000883
-2026-12-15T03:41:48+00:00,e690d552,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1129,0,0,133,838,"lookup_carc_code({""code"": ""CO-197""}); lookup_rarc_code({""code"": ""N210""})",0.000179
-2026-12-15T03:41:52+00:00,e690d552,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1439,0,0,865,4566,record_triage,0.000576
-2026-12-15T03:41:53+00:00,083bc075,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1134,0,0,134,717,"lookup_carc_code({""code"": ""CO-198""}); lookup_rarc_code({""code"": ""N351""})",0.00018
-2026-12-15T03:41:56+00:00,083bc075,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1452,0,0,672,3276,record_triage,0.000481
-2026-12-15T03:41:57+00:00,1068b5fd,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1125,0,0,157,806,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""N115""})",0.000191
-2026-12-15T03:42:00+00:00,1068b5fd,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1468,0,0,624,3378,record_triage,0.000459
-2026-12-15T03:42:01+00:00,34763a8a,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1120,0,0,134,736,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""M127""})",0.000179
-2026-12-15T03:42:04+00:00,34763a8a,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1430,0,0,470,2497,record_triage,0.000378
-2026-12-15T03:42:04+00:00,6a6799b9,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1116,0,0,147,887,"lookup_carc_code({""code"": ""CO-252""}); lookup_rarc_code({""code"": ""M23""})",0.000185
-2026-12-15T03:42:08+00:00,6a6799b9,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1436,0,0,650,3239,record_triage,0.000469
-2026-12-15T03:42:09+00:00,30f502b2,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1113,0,0,149,829,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""N382""})",0.000186
-2026-12-15T03:42:11+00:00,30f502b2,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1443,0,0,460,2153,record_triage,0.000374
-2026-12-15T03:42:12+00:00,29bdc092,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1123,0,0,189,898,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""MA130""}); lookup_rarc_code({""code"": ""M76""})",0.000207
-2026-12-15T03:42:14+00:00,29bdc092,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1597,0,0,402,1851,record_triage,0.000361
-2026-12-15T03:42:14+00:00,4c64ae2c,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1135,0,0,131,727,"lookup_carc_code({""code"": ""CO-197""}); lookup_rarc_code({""code"": ""N54""})",0.000179
-2026-12-15T03:42:17+00:00,4c64ae2c,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1452,0,0,511,2753,record_triage,0.000401
-2026-12-15T03:42:18+00:00,5a9ba3fa,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1138,0,0,115,816,"lookup_carc_code({""code"": ""CO-11""})",0.000171
-2026-12-15T03:42:20+00:00,5a9ba3fa,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1339,0,0,536,2461,record_triage,0.000402
-2026-12-15T03:42:21+00:00,ff38b045,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1134,0,0,134,746,"lookup_carc_code({""code"": ""CO-167""}); lookup_rarc_code({""code"": ""N386""})",0.00018
-2026-12-15T03:42:28+00:00,ff38b045,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1452,0,0,1367,7144,record_triage,0.000829
-2026-12-15T03:42:29+00:00,ca366327,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1143,0,0,146,774,"lookup_carc_code({""code"": ""CO-4""}); lookup_rarc_code({""code"": ""N56""})",0.000187
-2026-12-15T03:42:33+00:00,ca366327,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1477,0,0,860,4231,record_triage,0.000578
-2026-12-15T03:42:34+00:00,65d92a20,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1115,0,0,55,503,"lookup_carc_code({""code"": ""CO-236""})",0.000139
-2026-12-15T03:42:38+00:00,65d92a20,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1293,0,0,944,4597,record_triage,0.000601
-2026-12-15T03:42:39+00:00,af94c972,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1135,0,0,84,549,"lookup_carc_code({""code"": ""PR-26""})",0.000156
-2026-12-15T03:42:42+00:00,af94c972,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1288,0,0,667,3485,record_triage,0.000462
-2026-12-15T03:42:43+00:00,fb8a8288,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1152,0,0,107,599,"lookup_carc_code({""code"": ""CO-22""}); lookup_rarc_code({""code"": ""MA92""})",0.000169
-2026-12-15T03:42:47+00:00,fb8a8288,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1434,0,0,662,3516,record_triage,0.000474
-2026-12-15T03:42:47+00:00,3f1eaab2,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1108,0,0,55,415,"lookup_carc_code({""code"": ""CO-288""})",0.000138
-2026-12-15T03:42:50+00:00,3f1eaab2,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1237,0,0,470,2414,record_triage,0.000359
-2026-12-15T03:42:50+00:00,5b82abc5,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1151,0,0,55,518,"lookup_carc_code({""code"": ""CO-29""})",0.000143
-2026-12-15T03:42:53+00:00,5b82abc5,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1285,0,0,622,3073,record_triage,0.00044
-2026-12-15T03:42:54+00:00,74d1bdaa,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1144,0,0,201,1057,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""N115""}); lookup_carc_code({""code"": ""CO-45""})",0.000215
-2026-12-15T03:42:59+00:00,74d1bdaa,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1658,0,0,1075,5216,record_triage,0.000703
-2026-12-15T03:43:00+00:00,318e0c00,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1113,0,0,128,668,"lookup_carc_code({""code"": ""CO-181""}); lookup_rarc_code({""code"": ""N56""})",0.000175
-2026-12-15T03:43:03+00:00,318e0c00,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1422,0,0,608,3303,record_triage,0.000446
-2026-12-15T03:43:04+00:00,e5233932,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1104,0,0,55,492,"lookup_carc_code({""code"": ""PR-1""})",0.000138
-2026-12-15T03:43:06+00:00,e5233932,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1221,0,0,322,1647,record_triage,0.000283
+timestamp_utc,run_id,turn,model,cache_enabled,rarc_tool,stop_reason,input_tokens,cache_write_tokens,cache_read_tokens,output_tokens,latency_ms,tool_calls,est_cost_usd,
+2026-12-15T03:39:38+00:00,e0055cfc,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1126,0,0,106,1355,"lookup_carc_code({""code"": ""PR-27""}); lookup_rarc_code({""code"": ""N30""})",0.003312,
+2026-12-15T03:39:41+00:00,e0055cfc,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1388,0,0,386,3523,record_triage,0.006636,
+2026-12-15T03:39:43+00:00,aaefcc25,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1118,0,0,107,1467,"lookup_carc_code({""code"": ""CO-31""}); lookup_rarc_code({""code"": ""MA61""})",0.003306,
+2026-12-15T03:39:46+00:00,aaefcc25,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1407,0,0,288,2854,record_triage,0.005694,
+2026-12-15T03:39:47+00:00,fb539207,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1128,0,0,106,1137,"lookup_carc_code({""code"": ""CO-22""}); lookup_rarc_code({""code"": ""N598""})",0.003316,
+2026-12-15T03:39:49+00:00,fb539207,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1412,0,0,258,2377,record_triage,0.005404,
+2026-12-15T03:39:50+00:00,8fae4cd0,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1134,0,0,107,1042,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""MA04""})",0.003338,
+2026-12-15T03:39:53+00:00,8fae4cd0,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1433,0,0,275,2586,record_triage,0.005616,
+2026-12-15T03:39:54+00:00,35fe4b54,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1147,0,0,157,1005,"lookup_carc_code({""code"": ""CO-109""}); lookup_rarc_code({""code"": ""N538""}); lookup_rarc_code({""code"": ""N193""})",0.003864,
+2026-12-15T03:39:59+00:00,35fe4b54,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1588,0,0,558,4308,record_triage,0.008756,
+2026-12-15T03:40:00+00:00,1bc125f9,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1129,0,0,106,1258,"lookup_carc_code({""code"": ""CO-197""}); lookup_rarc_code({""code"": ""N210""})",0.003318,
+2026-12-15T03:40:03+00:00,1bc125f9,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1412,0,0,311,3034,record_triage,0.005934,
+2026-12-15T03:40:04+00:00,cc1d0fa9,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1134,0,0,106,975,"lookup_carc_code({""code"": ""CO-198""}); lookup_rarc_code({""code"": ""N351""})",0.003328,
+2026-12-15T03:40:08+00:00,cc1d0fa9,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1424,0,0,467,4303,record_triage,0.007518,
+2026-12-15T03:40:10+00:00,27e0ad49,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1125,0,0,106,1169,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""N115""})",0.00331,
+2026-12-15T03:40:13+00:00,27e0ad49,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1417,0,0,350,3130,record_triage,0.006334,
+2026-12-15T03:40:13+00:00,a0da7c5d,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1120,0,0,106,687,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""M127""})",0.0033,
+2026-12-15T03:40:16+00:00,a0da7c5d,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1402,0,0,299,2108,record_triage,0.005794,
+2026-12-15T03:40:16+00:00,e4f22b34,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1116,0,0,106,884,"lookup_carc_code({""code"": ""CO-252""}); lookup_rarc_code({""code"": ""M23""})",0.003292,
+2026-12-15T03:40:18+00:00,e4f22b34,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1395,0,0,251,2047,record_triage,0.0053,
+2026-12-15T03:40:20+00:00,0f2897c1,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1113,0,0,106,1095,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""N382""})",0.003286,
+2026-12-15T03:40:22+00:00,0f2897c1,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1400,0,0,245,1916,record_triage,0.00525,
+2026-12-15T03:40:23+00:00,08eafe93,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1123,0,0,158,1072,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""MA130""}); lookup_rarc_code({""code"": ""M76""})",0.003826,
+2026-12-15T03:40:25+00:00,08eafe93,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1566,0,0,259,1964,record_triage,0.005722,
+2026-12-15T03:40:26+00:00,2ab12a33,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1135,0,0,106,1130,"lookup_carc_code({""code"": ""CO-197""}); lookup_rarc_code({""code"": ""N54""})",0.00333,
+2026-12-15T03:40:28+00:00,2ab12a33,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1427,0,0,252,2150,record_triage,0.005374,
+2026-12-15T03:40:29+00:00,9e24b2a2,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1138,0,0,55,1264,"lookup_carc_code({""code"": ""CO-11""})",0.002826,
+2026-12-15T03:40:32+00:00,9e24b2a2,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1279,0,0,260,2312,record_triage,0.005158,
+2026-12-15T03:40:32+00:00,734933a2,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1134,0,0,106,817,"lookup_carc_code({""code"": ""CO-167""}); lookup_rarc_code({""code"": ""N386""})",0.003328,
+2026-12-15T03:40:40+00:00,734933a2,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1424,0,0,1027,8128,record_triage,0.013118,
+2026-12-15T03:40:41+00:00,5061fddf,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1143,0,0,106,860,"lookup_carc_code({""code"": ""CO-4""}); lookup_rarc_code({""code"": ""N56""})",0.003346,
+2026-12-15T03:40:45+00:00,5061fddf,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1437,0,0,534,4035,record_triage,0.008214,
+2026-12-15T03:40:46+00:00,56134be1,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1115,0,0,55,873,"lookup_carc_code({""code"": ""CO-236""})",0.00278,
+2026-12-15T03:40:51+00:00,56134be1,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1293,0,0,569,4863,record_triage,0.008276,
+2026-12-15T03:40:52+00:00,3effbd7a,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1135,0,0,55,809,"lookup_carc_code({""code"": ""PR-26""})",0.00282,
+2026-12-15T03:40:55+00:00,3effbd7a,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1259,0,0,262,2479,record_triage,0.005138,
+2026-12-15T03:40:55+00:00,fafc4a04,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1152,0,0,107,800,"lookup_carc_code({""code"": ""CO-22""}); lookup_rarc_code({""code"": ""MA92""})",0.003374,
+2026-12-15T03:40:58+00:00,fafc4a04,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1434,0,0,331,2710,record_triage,0.006178,
+2026-12-15T03:40:59+00:00,57b88a24,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1108,0,0,55,891,"lookup_carc_code({""code"": ""CO-288""})",0.002766,
+2026-12-15T03:41:01+00:00,57b88a24,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1237,0,0,280,2536,record_triage,0.005274,
+2026-12-15T03:41:02+00:00,fef80395,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1151,0,0,55,603,"lookup_carc_code({""code"": ""CO-29""})",0.002852,
+2026-12-15T03:41:04+00:00,fef80395,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1285,0,0,290,2163,record_triage,0.00547,
+2026-12-15T03:41:05+00:00,3dd1440d,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1144,0,0,158,1029,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""N115""}); lookup_carc_code({""code"": ""CO-45""})",0.003868,
+2026-12-15T03:41:10+00:00,3dd1440d,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1615,0,0,536,4215,record_triage,0.00859,
+2026-12-15T03:41:11+00:00,539fa66b,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1113,0,0,106,1152,"lookup_carc_code({""code"": ""CO-181""}); lookup_rarc_code({""code"": ""N56""})",0.003286,
+2026-12-15T03:41:16+00:00,539fa66b,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1400,0,0,580,5211,record_triage,0.0086,
+2026-12-15T03:41:17+00:00,680ec13e,1,claude-sonnet-5-5,FALSE,TRUE,tool_use,1104,0,0,55,596,"lookup_carc_code({""code"": ""PR-1""})",0.002758,
+2026-12-15T03:41:18+00:00,680ec13e,2,claude-sonnet-5-5,FALSE,TRUE,tool_use,1221,0,0,201,1546,record_triage,0.004452,
+2026-12-15T03:41:19+00:00,81749fe2,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1126,0,0,153,792,"lookup_carc_code({""code"": ""PR-27""}); lookup_rarc_code({""code"": ""N30""})",0.000189,
+2026-12-15T03:41:23+00:00,81749fe2,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1435,0,0,829,4339,record_triage,0.000558,
+2026-12-15T03:41:24+00:00,ec62ed0b,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1118,0,0,137,824,"lookup_carc_code({""code"": ""CO-31""}); lookup_rarc_code({""code"": ""MA61""})",0.00018,
+2026-12-15T03:41:27+00:00,ec62ed0b,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1437,0,0,590,3246,record_triage,0.000439,
+2026-12-15T03:41:28+00:00,56557127,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1128,0,0,145,920,"lookup_carc_code({""code"": ""CO-22""}); lookup_rarc_code({""code"": ""N598""})",0.000185,
+2026-12-15T03:41:32+00:00,56557127,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1451,0,0,647,3497,record_triage,0.000469,
+2026-12-15T03:41:33+00:00,a6b4b9c4,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1134,0,0,181,978,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""MA04""})",0.000204,
+2026-12-15T03:41:37+00:00,a6b4b9c4,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1507,0,0,749,3831,record_triage,0.000525,
+2026-12-15T03:41:39+00:00,d32bee8b,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1147,0,0,200,2264,"lookup_carc_code({""code"": ""CO-109""}); lookup_rarc_code({""code"": ""N538""}); lookup_rarc_code({""code"": ""N193""})",0.000215,
+2026-12-15T03:41:47+00:00,d32bee8b,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1631,0,0,1439,7711,record_triage,0.000883,
+2026-12-15T03:41:48+00:00,e690d552,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1129,0,0,133,838,"lookup_carc_code({""code"": ""CO-197""}); lookup_rarc_code({""code"": ""N210""})",0.000179,
+2026-12-15T03:41:52+00:00,e690d552,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1439,0,0,865,4566,record_triage,0.000576,
+2026-12-15T03:41:53+00:00,083bc075,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1134,0,0,134,717,"lookup_carc_code({""code"": ""CO-198""}); lookup_rarc_code({""code"": ""N351""})",0.00018,
+2026-12-15T03:41:56+00:00,083bc075,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1452,0,0,672,3276,record_triage,0.000481,
+2026-12-15T03:41:57+00:00,1068b5fd,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1125,0,0,157,806,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""N115""})",0.000191,
+2026-12-15T03:42:00+00:00,1068b5fd,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1468,0,0,624,3378,record_triage,0.000459,
+2026-12-15T03:42:01+00:00,34763a8a,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1120,0,0,134,736,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""M127""})",0.000179,
+2026-12-15T03:42:04+00:00,34763a8a,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1430,0,0,470,2497,record_triage,0.000378,
+2026-12-15T03:42:04+00:00,6a6799b9,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1116,0,0,147,887,"lookup_carc_code({""code"": ""CO-252""}); lookup_rarc_code({""code"": ""M23""})",0.000185,
+2026-12-15T03:42:08+00:00,6a6799b9,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1436,0,0,650,3239,record_triage,0.000469,
+2026-12-15T03:42:09+00:00,30f502b2,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1113,0,0,149,829,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""N382""})",0.000186,
+2026-12-15T03:42:11+00:00,30f502b2,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1443,0,0,460,2153,record_triage,0.000374,
+2026-12-15T03:42:12+00:00,29bdc092,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1123,0,0,189,898,"lookup_carc_code({""code"": ""CO-16""}); lookup_rarc_code({""code"": ""MA130""}); lookup_rarc_code({""code"": ""M76""})",0.000207,
+2026-12-15T03:42:14+00:00,29bdc092,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1597,0,0,402,1851,record_triage,0.000361,
+2026-12-15T03:42:14+00:00,4c64ae2c,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1135,0,0,131,727,"lookup_carc_code({""code"": ""CO-197""}); lookup_rarc_code({""code"": ""N54""})",0.000179,
+2026-12-15T03:42:17+00:00,4c64ae2c,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1452,0,0,511,2753,record_triage,0.000401,
+2026-12-15T03:42:18+00:00,5a9ba3fa,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1138,0,0,115,816,"lookup_carc_code({""code"": ""CO-11""})",0.000171,
+2026-12-15T03:42:20+00:00,5a9ba3fa,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1339,0,0,536,2461,record_triage,0.000402,
+2026-12-15T03:42:21+00:00,ff38b045,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1134,0,0,134,746,"lookup_carc_code({""code"": ""CO-167""}); lookup_rarc_code({""code"": ""N386""})",0.00018,
+2026-12-15T03:42:28+00:00,ff38b045,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1452,0,0,1367,7144,record_triage,0.000829,
+2026-12-15T03:42:29+00:00,ca366327,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1143,0,0,146,774,"lookup_carc_code({""code"": ""CO-4""}); lookup_rarc_code({""code"": ""N56""})",0.000187,
+2026-12-15T03:42:33+00:00,ca366327,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1477,0,0,860,4231,record_triage,0.000578,
+2026-12-15T03:42:34+00:00,65d92a20,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1115,0,0,55,503,"lookup_carc_code({""code"": ""CO-236""})",0.000139,
+2026-12-15T03:42:38+00:00,65d92a20,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1293,0,0,944,4597,record_triage,0.000601,
+2026-12-15T03:42:39+00:00,af94c972,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1135,0,0,84,549,"lookup_carc_code({""code"": ""PR-26""})",0.000156,
+2026-12-15T03:42:42+00:00,af94c972,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1288,0,0,667,3485,record_triage,0.000462,
+2026-12-15T03:42:43+00:00,fb8a8288,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1152,0,0,107,599,"lookup_carc_code({""code"": ""CO-22""}); lookup_rarc_code({""code"": ""MA92""})",0.000169,
+2026-12-15T03:42:47+00:00,fb8a8288,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1434,0,0,662,3516,record_triage,0.000474,
+2026-12-15T03:42:47+00:00,3f1eaab2,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1108,0,0,55,415,"lookup_carc_code({""code"": ""CO-288""})",0.000138,
+2026-12-15T03:42:50+00:00,3f1eaab2,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1237,0,0,470,2414,record_triage,0.000359,
+2026-12-15T03:42:50+00:00,5b82abc5,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1151,0,0,55,518,"lookup_carc_code({""code"": ""CO-29""})",0.000143,
+2026-12-15T03:42:53+00:00,5b82abc5,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1285,0,0,622,3073,record_triage,0.00044,
+2026-12-15T03:42:54+00:00,74d1bdaa,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1144,0,0,201,1057,"lookup_carc_code({""code"": ""CO-50""}); lookup_rarc_code({""code"": ""N115""}); lookup_carc_code({""code"": ""CO-45""})",0.000215,
+2026-12-15T03:42:59+00:00,74d1bdaa,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1658,0,0,1075,5216,record_triage,0.000703,
+2026-12-15T03:43:00+00:00,318e0c00,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1113,0,0,128,668,"lookup_carc_code({""code"": ""CO-181""}); lookup_rarc_code({""code"": ""N56""})",0.000175,
+2026-12-15T03:43:03+00:00,318e0c00,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1422,0,0,608,3303,record_triage,0.000446,
+2026-12-15T03:43:04+00:00,e5233932,1,claude-haiku-5-5,FALSE,TRUE,tool_use,1104,0,0,55,492,"lookup_carc_code({""code"": ""PR-1""})",0.000138,
+2026-12-15T03:43:06+00:00,e5233932,2,claude-haiku-5-5,FALSE,TRUE,tool_use,1221,0,0,322,1647,record_triage,0.000283,
+,,,Sonnet,48,,,60640,0,0,11465,100468,,0.23593,
+,,,Haiku,48,,,61369,0,0,20166,106777,,0.01622,6.87%

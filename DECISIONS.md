@@ -35,7 +35,7 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 **Date:** 2026-11-30
 **Context:** Model choice drives both quality and cost.
 **Decision:** Use `claude-sonnet-5-5` as the default, and compare it with a smaller model (Haiku) in Phase 0, Exercise 5.
-**Observed (cost, 2026-12-12):** Haiku 5.5 was about 13–14× cheaper per run than Sonnet 5.5 ($0.00067 vs. $0.00921 with caching off), even though it produced about 80% more output tokens. Accuracy comparison still pending (Exercise 6). See `results/phase0_summary.md`.
+**Observed (cost, 2026-12-12):** Haiku 5.5 was about 13–14× cheaper per run than Sonnet 5.5 ($0.00067 vs. $0.00921 with caching off), even though it produced about 80% more output tokens. See `results/phase0_summary.md`. **Accuracy (2026-12-15):** equal: 10/10 each on the original set and 22–23/24 each on the hard set. Haiku's guidance was preferred in 5 of 6 cases where the models differed. Decision recorded in D-017.
 **Takeaway:** Model selection is a unit-economics decision. Use the cheapest model that meets the accuracy bar for each task.
 
 ---
@@ -116,10 +116,10 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 **Observed:** *(fill in after tightening the output: change in output tokens, latency and cost per model)*
 **Takeaway:** For agents, output tokens are the main lever on cost and latency, and averages hide outliers.
 
-### D-014: Expand the denial category list from 6 to 10 to match real RCM root causes
+### D-014: Expand the denial category list from 6 to 12 to match real RCM root causes
 **Date:** 2026-12-14
 **Context:** The eval scenarios (built from real CARC/RARC combinations across BCBS TN, Michigan Medicaid and Noridian/Medicare) include root causes the original 6 categories couldn't express: registration (invalid member ID), coordination of benefits, wrong payer (SNF consolidated billing) and documentation (unanswered ADR, missing invoice).
-**Decision:** Categories are now: authorization, coding, eligibility, registration, coordination_of_benefits, wrong_payer, timely_filing, medical_necessity, documentation, patient_responsibility. CARC lookup table extended with the new scenario codes.
+**Decision:** Categories are now: authorization, referral, coding, billing_edit, eligibility, registration, coordination_of_benefits, wrong_payer, timely_filing, medical_necessity, documentation, patient_responsibility. *(billing_edit added 2026-12-14 for claims rejected as unprocessable for missing or invalid claim data, e.g. MA130, which are fixed by correcting and resubmitting rather than by recoding. referral added the same day for missing-referral denials such as CARC 288, tracked apart from authorization because the referring provider, not utilization management, resolves them.)* CARC lookup table extended with the new scenario codes.
 **Alternatives:** Map the new cases into the original 6 (e.g. COB → eligibility, documentation → coding). Rejected, for the same reason as D-012: forcing answers into a taxonomy that can't express them hides real differences in what needs to happen next.
 **Trade-off:** More categories mean more room for near-miss errors (e.g. registration vs. eligibility), in return for categories that point to distinct work queues and fixes.
 **Takeaway:** The taxonomy is a product decision, not a technical detail.
@@ -134,7 +134,7 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 4. Tighten tool descriptions ("call once per denial; do not retry variations").
 5. Log `rarc_tool` and lookups per run, so each configuration can be compared.
 **Plan:** Re-run the eval with the RARC tool and caching on, then with caching off (`--no-cache`), and compare accuracy, lookups per case, turns, cost and latency against the first run.
-**Observed:** *(fill in after the re-runs)*
+**Observed (2026-12-15):** After the fixes, Haiku's latency matched Sonnet's despite more output tokens, and Haiku cost about 7% of Sonnet overall. Without the extra turns, its lower per-token price shows through. Category accuracy was equal (22/24 each with cache on, 23/24 each with cache off).
 **Takeaway:** How a tool is designed changes the agent's behavior. Vague tool contracts and unhelpful error messages turn into extra turns, and extra turns turn into cost and latency, especially for smaller models. A cheaper model only saves money if the tools keep it efficient.
 
 ### D-016: One price table, keyed by model, shared by every script
@@ -142,7 +142,26 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 **Context:** The agent's live cost column used a single set of price constants (Sonnet's). When the eval script switched `MODEL` to Haiku, Haiku runs were still priced at Sonnet rates in `agent_log.csv`, roughly 20× too high. `summarize_log.py` recalculated correctly from its own price table, so the two could disagree.
 **Decision:** Move prices into `pricing.py` (one entry per model). Both `phase0_agent.py` and `summarize_log.py` import from it. The logged cost is blank for any model without a price entry, rather than guessed.
 **Alternatives:** Keep editing four constants whenever the model changes. Rejected, because it already failed once, silently.
-**Takeaway:** A switch that changes one setting (the model) has to change everything that depends on it (the price). Keep reference data in one place: the same lesson as D-011 and `VALID_CATEGORIES`. Cost figures read from the live log before this fix should be recalculated before they're used. Categories should match the work queues and owners that act on them (front-end registration, COB, utilization management, HIM/documentation), so the agent's output can route work. The same principle applies to SLAs: an average that looks fine can hide the slow cases a person actually waits on.
+**Takeaway:** A switch that changes one setting (the model) has to change everything that depends on it (the price). Keep reference data in one place: the same lesson as D-011 and `VALID_CATEGORIES`. Cost figures read from the live log before this fix should be recalculated before they're used.
+
+### D-017: Haiku 5.5 as the default triage model
+**Date:** 2026-12-15
+**Context:** Exercise 6 compared the models on 24 hard cases after the tool fixes (D-015), with an answer key finalized by an RCM expert.
+**Evidence:**
+- **Category accuracy:** equal (22/24 each with cache on, 23/24 each with cache off; 10/10 each on the original set).
+- **Recourse quality:** in the 6 cases where the models differed on appealability or category, Haiku's answer was preferred in 5. It gave more nuanced, justified guidance on appeal vs. reconsideration vs. corrected-claim resubmission.
+- **Cost:** Haiku cost about 7% of Sonnet (roughly 14× cheaper).
+- **Latency:** about the same.
+**Decision:** Use `claude-haiku-5-5` as the default model. Keep Sonnet available for comparison runs, and revisit if Phase 2 (outcome-based recourse, larger context) changes the picture.
+**Alternatives:** Stay on Sonnet "to be safe." Rejected, because the evidence shows no accuracy benefit at about 14× the cost.
+**Trade-off:** Results come from a small eval (24 cases, one run per configuration) and an unblinded single reviewer, so they need confirming at larger scale.
+**Takeaway:** Choose the cheapest model that meets the quality bar, and prove it with an eval rather than assuming the larger model is better. Here, tool design (D-015) is what made the smaller model viable: before the fixes, Haiku's extra turns erased its price advantage.
+
+### D-018: Treat small accuracy differences as noise until runs are repeated
+**Date:** 2026-12-15
+**Context:** Accuracy was 22/24 with cache on and 23/24 with cache off for both models, and the cases missed differed between runs. Caching doesn't change what the model generates, so the difference is run-to-run variation.
+**Decision:** Before drawing conclusions from differences of one or two cases, repeat each configuration (e.g. 3 runs) and report the range. Track which cases flip between runs; they point to ambiguous context or labels.
+**Takeaway:** Agent outputs vary from run to run. An eval reports a range, not a single number, the same way an SLA reports a percentile rather than one measurement. Categories should match the work queues and owners that act on them (front-end registration, COB, utilization management, HIM/documentation), so the agent's output can route work. The same principle applies to SLAs: an average that looks fine can hide the slow cases a person actually waits on.
 
 ---
 
