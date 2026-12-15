@@ -21,10 +21,10 @@ from pathlib import Path
 
 import anthropic
 
-client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
-MODEL = "claude-haiku-5-5"
+from pricing import cost_usd
 
-LOG_ENABLED = False  # set False to disable telemetry logging
+client = anthropic.Anthropic()  # reads ANTHROPIC_API_KEY from the environment
+MODEL = "claude-sonnet-5-5"
 
 # Prompt caching. True = automatic caching: the API caches everything up to the
 # last cacheable block and reuses it on the next turn. Set False to compare.
@@ -34,24 +34,10 @@ ENABLE_CACHE = True
 # --- 0. Telemetry: one CSV row per model call. --------------------------------
 LOG_FILE = Path("agent_log.csv")
 
-# Fill these in from the pricing page (USD per 1 million tokens) to get a cost
-# column. Left as None, the cost column stays blank instead of showing a wrong number.
-# USD per 1 million tokens for claude-sonnet-5-5, copied from the pricing page
-# (2026-12-12). When you change MODEL, copy that model's row into all four.
-if MODEL == "claude-sonnet-5-5":
-    PRICE_PER_MTOK_IN          = 2.00    # "Input"
-    PRICE_PER_MTOK_OUT         = 10.00   # "Output"
-    PRICE_PER_MTOK_CACHE_WRITE = 2.50    # "5m writes"
-    PRICE_PER_MTOK_CACHE_READ  = 0.10    # "Hits and refreshes"
-
-if MODEL == "claude-haiku-5-5":
-    PRICE_PER_MTOK_IN          = 0.10
-    PRICE_PER_MTOK_OUT         = 0.50
-    PRICE_PER_MTOK_CACHE_WRITE = 0.125
-    PRICE_PER_MTOK_CACHE_READ  = 0.01
+# Prices live in pricing.py, keyed by model, so every model is costed at its own rates.
 
 LOG_FIELDS = [
-    "timestamp_utc", "run_id", "turn", "model", "stop_reason",
+    "timestamp_utc", "run_id", "turn", "model", "cache_enabled", "rarc_tool", "stop_reason",
     "input_tokens", "cache_write_tokens", "cache_read_tokens", "output_tokens",
     "latency_ms", "tool_calls", "est_cost_usd",
 ]
@@ -66,16 +52,8 @@ def log_turn(run_id: str, turn: int, response, latency_ms: int) -> None:
     cache_write = getattr(u, "cache_creation_input_tokens", 0) or 0
     cache_read = getattr(u, "cache_read_input_tokens", 0) or 0
 
-    cost = ""
-    prices = (PRICE_PER_MTOK_IN, PRICE_PER_MTOK_OUT,
-              PRICE_PER_MTOK_CACHE_WRITE, PRICE_PER_MTOK_CACHE_READ)
-    if all(p is not None for p in prices):
-        cost = round((
-            u.input_tokens * PRICE_PER_MTOK_IN
-            + cache_write * PRICE_PER_MTOK_CACHE_WRITE
-            + cache_read * PRICE_PER_MTOK_CACHE_READ
-            + u.output_tokens * PRICE_PER_MTOK_OUT
-        ) / 1e6, 6)
+    c = cost_usd(MODEL, u.input_tokens, u.output_tokens, cache_write, cache_read)
+    cost = round(c, 6) if c is not None else ""  # blank if MODEL isn't in pricing.py
 
     is_new = not LOG_FILE.exists()
     with LOG_FILE.open("a", newline="", encoding="utf-8") as f:
@@ -87,6 +65,8 @@ def log_turn(run_id: str, turn: int, response, latency_ms: int) -> None:
             "run_id": run_id,
             "turn": turn,
             "model": MODEL,
+            "cache_enabled": ENABLE_CACHE,
+            "rarc_tool": any(t["name"] == "lookup_rarc_code" for t in TOOLS),
             "stop_reason": response.stop_reason,
             "input_tokens": u.input_tokens,
             "cache_write_tokens": cache_write,
@@ -97,33 +77,116 @@ def log_turn(run_id: str, turn: int, response, latency_ms: int) -> None:
             "est_cost_usd": cost,
         })
 
-# --- 1. Lookup tool: plain Python that YOUR code runs. ------------------------
-CARC_CODES = {
-    "CO-197": "Precertification/authorization/notification/pre-treatment absent.",
-    "CO-16":  "Claim/service lacks information or has submission/billing error(s).",
-    "CO-50":  "Non-covered: not deemed a medical necessity by the payer.",
-    "CO-29":  "The time limit for filing has expired.",
-    "PR-1":   "Deductible amount.",
+# --- 1. Lookup tools: plain Python that YOUR code runs. -----------------------
+# Switch for the Exercise 6 re-run: True adds lookup_rarc_code.
+ENABLE_RARC_TOOL = True
+
+GROUP_CODES = {
+    "CO": "Contractual obligation (provider liability; do not bill patient)",
+    "PR": "Patient responsibility",
+    "OA": "Other adjustment",
+    "PI": "Payer-initiated reduction",
 }
 
-def lookup_carc_code(code: str) -> dict:
-    code = code.upper().strip()
-    return {"code": code, "description": CARC_CODES.get(code, "Unknown code")}
+# Keyed by reason code number, so 'CO-27', 'PR-27', '27' and 'CARC 27' all match.
+CARC_CODES = {
+    "1":   "Deductible amount.",
+    "4":   "The procedure code is inconsistent with the modifier used.",
+    "11":  "The diagnosis is inconsistent with the procedure.",
+    "16":  "Claim/service lacks information or has submission/billing error(s).",
+    "22":  "This care may be covered by another payer per coordination of benefits.",
+    "26":  "Expenses incurred prior to coverage.",
+    "27":  "Expenses incurred after coverage terminated.",
+    "29":  "The time limit for filing has expired.",
+    "31":  "Patient cannot be identified as our insured.",
+    "45":  "Charge exceeds fee schedule/maximum allowable or contracted/legislated fee arrangement.",
+    "50":  "Non-covered: not deemed a medical necessity by the payer.",
+    "167": "This (these) diagnosis(es) is (are) not covered.",
+    "109": "Claim/service not covered by this payer/contractor. You must send the claim/service to the correct payer/contractor.",
+    "197": "Precertification/authorization/notification/pre-treatment absent.",
+    "198": "Precertification/notification/authorization/pre-treatment exceeded.",
+    "236": "This procedure or procedure/modifier combination is not compatible with another procedure or procedure/modifier combination provided on the same day according to the National Correct Coding Initiative.",
+    "252": "An attachment/other documentation is required to adjudicate this claim/service.",
+    "288": "Referral absent.",
+}
 
-TOOL_FUNCS = {"lookup_carc_code": lookup_carc_code}
+RARC_CODES = {
+    "M23":  "Missing invoice.",
+    "M76":  "Missing/incomplete/invalid diagnosis or condition.",
+    "M127": "Missing patient medical record for this service.",
+    "MA04": "Secondary payment cannot be considered without the identity of or payment information from the primary payer.",
+    "MA92": "Missing plan information for other insurance.",
+    "MA130": "Your claim contains incomplete and/or invalid information, and no appeal rights are afforded because the claim is unprocessable. Submit a new claim with the complete/correct information.",
+    "MA61": "Missing/incomplete/invalid social security number or health insurance claim number.",
+    "N30":  "Patient ineligible for this service.",
+    "N54":  "Claim information is inconsistent with pre-certified/authorized services.",
+    "N56":  "Procedure code billed is not correct/valid for the services billed or the date of service billed.",
+    "N115": "This decision was based on a Local Coverage Determination (LCD).",
+    "N193": "Alert: Specific federal/state/local program may cover this service through another payer.",
+    "N210": "Alert: You may appeal this decision.",
+    "N382": "Missing/incomplete/invalid patient identifier.",
+    "N386": "This decision was based on a National Coverage Determination (NCD).",
+    "N351": "Service date outside of the approved treatment plan service dates.",
+    "N538": "A facility is responsible for payment to outside providers who furnish these services/supplies/drugs to its patients/residents.",
+    "N598": "Alert: Health care policy coverage is primary.",
+}
+
+def _clean(code: str) -> str:
+    return code.upper().replace("CARC", "").replace("RARC", "").strip(" :")
+
+def _looks_like_rarc(code: str) -> bool:
+    return code[:1] in ("M", "N") and code[1:2].isalnum() and code not in GROUP_CODES
+
+def lookup_carc_code(code: str) -> dict:
+    c = _clean(code)
+    if _looks_like_rarc(c):  # steer the model instead of letting it retry variations
+        hint = ("use lookup_rarc_code" if ENABLE_RARC_TOOL
+                else "RARC descriptions are provided in the claim context")
+        return {"code": code, "error": f"'{code}' is a RARC (remark code), not a CARC; {hint}."}
+    group, _, reason = c.replace(" ", "-").rpartition("-")
+    reason = reason.lstrip("0") or "0"
+    result = {"code": code, "reason_code": reason,
+              "description": CARC_CODES.get(reason, "Unknown CARC reason code.")}
+    if group in GROUP_CODES:
+        result["group_code"] = group
+        result["group_meaning"] = GROUP_CODES[group]
+    return result
+
+def lookup_rarc_code(code: str) -> dict:
+    c = _clean(code)
+    return {"code": c, "description": RARC_CODES.get(c, "Unknown RARC code.")}
+
+TOOL_FUNCS = {"lookup_carc_code": lookup_carc_code,
+              "lookup_rarc_code": lookup_rarc_code}
 
 # --- 2. Tool schemas: what the model sees. ------------------------------------
 LOOKUP_TOOL = {
     "name": "lookup_carc_code",
     "description": (
-        "Look up the official description of a CARC denial code "
-        "(group code + reason, e.g. 'CO-197'). Use this for every denial code "
-        "before deciding its category."
+        "Look up a CARC (Claim Adjustment Reason Code) with its group code, "
+        "e.g. 'CO-197' or 'PR-27'. Returns the reason description and the group "
+        "code's meaning. Call once per denial; do not retry variations of the "
+        "same code. Not for RARC remark codes (e.g. N30, MA04, M127)."
     ),
     "input_schema": {
         "type": "object",
         "properties": {
-            "code": {"type": "string", "description": "e.g. CO-197"}
+            "code": {"type": "string", "description": "Group code + reason, e.g. CO-197"}
+        },
+        "required": ["code"],
+    },
+}
+
+RARC_TOOL = {
+    "name": "lookup_rarc_code",
+    "description": (
+        "Look up a RARC (Remittance Advice Remark Code), e.g. 'N30', 'MA04', "
+        "'M127'. RARCs add detail to the CARC. Call once per remark code."
+    ),
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "code": {"type": "string", "description": "e.g. N30"}
         },
         "required": ["code"],
     },
@@ -149,8 +212,11 @@ TRIAGE_TOOL = {
                         "category": {
                             "type": "string",
                             "enum": [
-                                "authorization", "coding", "eligibility",
-                                "timely_filing", "medical_necessity",
+                                "authorization", "referral", "coding", "billing_edit",
+                                "eligibility",
+                                "registration", "coordination_of_benefits",
+                                "wrong_payer", "timely_filing",
+                                "medical_necessity", "documentation",
                                 "patient_responsibility",
                             ],
                         },
@@ -172,7 +238,7 @@ TRIAGE_TOOL = {
     },
 }
 
-TOOLS = [LOOKUP_TOOL, TRIAGE_TOOL]
+TOOLS = [LOOKUP_TOOL, RARC_TOOL, TRIAGE_TOOL] if ENABLE_RARC_TOOL else [LOOKUP_TOOL, TRIAGE_TOOL]
 
 SYSTEM = (
     "You are a revenue cycle denial analyst. For each denial, look up the "
@@ -211,9 +277,7 @@ def run_agent(user_input: str, max_turns: int = 6) -> list[dict]:
         start = time.perf_counter()
         response = client.messages.create(**request)
         latency_ms = int((time.perf_counter() - start) * 1000)
-
-        if LOG_ENABLED:
-            log_turn(run_id, turn + 1, response, latency_ms)
+        log_turn(run_id, turn + 1, response, latency_ms)
 
         u = response.usage
         print(f"\n[turn {turn + 1}] stop_reason={response.stop_reason} "
@@ -259,5 +323,4 @@ if __name__ == "__main__":
               f"appealable={r['appealable']} | "
               f"confidence={r['confidence']} | {r['next_action']}")
 
-if LOG_ENABLED:
     print(f"\nTelemetry appended to {LOG_FILE.resolve()}")

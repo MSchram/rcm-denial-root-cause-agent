@@ -114,7 +114,35 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 **Context:** Haiku was faster on lookup turns (short output) but slower on `record_triage` (long output), and it wrote about 80% more output overall. One uncached Haiku run had a spike in both output and latency on `record_triage`.
 **Decision:** (1) Tighten the output: one-sentence rationale, concise `next_action`, a lower `max_tokens`. (2) Report median and maximum alongside averages. (3) Log the `record_triage` content so outliers can be examined.
 **Observed:** *(fill in after tightening the output: change in output tokens, latency and cost per model)*
-**Takeaway:** For agents, output tokens are the main lever on cost and latency, and averages hide outliers. The same principle applies to SLAs: an average that looks fine can hide the slow cases a person actually waits on.
+**Takeaway:** For agents, output tokens are the main lever on cost and latency, and averages hide outliers.
+
+### D-014: Expand the denial category list from 6 to 10 to match real RCM root causes
+**Date:** 2026-12-14
+**Context:** The eval scenarios (built from real CARC/RARC combinations across BCBS TN, Michigan Medicaid and Noridian/Medicare) include root causes the original 6 categories couldn't express: registration (invalid member ID), coordination of benefits, wrong payer (SNF consolidated billing) and documentation (unanswered ADR, missing invoice).
+**Decision:** Categories are now: authorization, coding, eligibility, registration, coordination_of_benefits, wrong_payer, timely_filing, medical_necessity, documentation, patient_responsibility. CARC lookup table extended with the new scenario codes.
+**Alternatives:** Map the new cases into the original 6 (e.g. COB → eligibility, documentation → coding). Rejected, for the same reason as D-012: forcing answers into a taxonomy that can't express them hides real differences in what needs to happen next.
+**Trade-off:** More categories mean more room for near-miss errors (e.g. registration vs. eligibility), in return for categories that point to distinct work queues and fixes.
+**Takeaway:** The taxonomy is a product decision, not a technical detail.
+
+### D-015: Fix the tools, not the model: RARC lookup and code normalization
+**Date:** 2026-12-14
+**Context:** In the first 10-case eval, Haiku called `lookup_carc_code` with RARC codes (e.g. N30, MA04) and retried group-code variations (e.g. CO-27 vs. PR-27). Each failed lookup added a turn, and every turn resends the full conversation. Haiku also had significantly longer latency, and appeared to cost more per case than Sonnet. That cost comparison is unreliable, though: the live log priced Haiku runs at Sonnet rates (see D-016). Re-check it with `summarize_log.py`. Other findings: Sonnet reported higher average confidence; Haiku differed from Sonnet on `appealable` in 3 cases, usually with a similar answer but more nuance.
+**Decision:**
+1. Add a `lookup_rarc_code` tool (switchable via `ENABLE_RARC_TOOL` / `--no-rarc`).
+2. Make `lookup_carc_code` accept any form of the code (`CO-27`, `PR-27`, `27`, `CARC 27`) and return the group code's meaning.
+3. Have it return a clear message when given a RARC ("this is a RARC; use lookup_rarc_code") instead of "Unknown code".
+4. Tighten tool descriptions ("call once per denial; do not retry variations").
+5. Log `rarc_tool` and lookups per run, so each configuration can be compared.
+**Plan:** Re-run the eval with the RARC tool and caching on, then with caching off (`--no-cache`), and compare accuracy, lookups per case, turns, cost and latency against the first run.
+**Observed:** *(fill in after the re-runs)*
+**Takeaway:** How a tool is designed changes the agent's behavior. Vague tool contracts and unhelpful error messages turn into extra turns, and extra turns turn into cost and latency, especially for smaller models. A cheaper model only saves money if the tools keep it efficient.
+
+### D-016: One price table, keyed by model, shared by every script
+**Date:** 2026-12-14
+**Context:** The agent's live cost column used a single set of price constants (Sonnet's). When the eval script switched `MODEL` to Haiku, Haiku runs were still priced at Sonnet rates in `agent_log.csv`, roughly 20× too high. `summarize_log.py` recalculated correctly from its own price table, so the two could disagree.
+**Decision:** Move prices into `pricing.py` (one entry per model). Both `phase0_agent.py` and `summarize_log.py` import from it. The logged cost is blank for any model without a price entry, rather than guessed.
+**Alternatives:** Keep editing four constants whenever the model changes. Rejected, because it already failed once, silently.
+**Takeaway:** A switch that changes one setting (the model) has to change everything that depends on it (the price). Keep reference data in one place: the same lesson as D-011 and `VALID_CATEGORIES`. Cost figures read from the live log before this fix should be recalculated before they're used. Categories should match the work queues and owners that act on them (front-end registration, COB, utilization management, HIM/documentation), so the agent's output can route work. The same principle applies to SLAs: an average that looks fine can hide the slow cases a person actually waits on.
 
 ---
 
