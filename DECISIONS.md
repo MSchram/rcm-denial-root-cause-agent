@@ -66,9 +66,8 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 
 ### D-008: Make the cost estimate account for prompt caching
 **Date:** 2026-12-12
-**Context:** With prompt caching, the API reports cache writes and cache reads separately from `input_tokens`, and bills them at different rates. The first cost formula ignored them.
+**Context:** With prompt caching, the API reports cache writes and cache reads separately from `input_tokens`, and bills them at different rates. The first cost formula was written before caching was turned on, so it ignored them. Once caching was enabled, cache tokens appeared in the usage data and had to be priced.
 **Decision:** Log `cache_write_tokens` and `cache_read_tokens`, and price all four token types with dollar prices copied directly from the pricing table (Sonnet 5.5: $2 input, $10 output, $2.50 cache write, $0.10 cache read per MTok).
-**Alternatives:** Multipliers relative to the input price. That was the first version, and it was dropped. The ratios differ by model (Sonnet cache reads are ×0.05, Haiku's ×0.10), and an assumed ratio produced a wrong estimate.
 **Takeaway:** Know exactly how each line of the bill is calculated before reporting on it. Store prices in the same form the vendor publishes them, so no conversion step can introduce errors.
 
 ### D-009: Turn on prompt caching behind a switch and measure it
@@ -78,7 +77,7 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 **Plan:** Run the same input with `ENABLE_CACHE` True and False, and compare cost per run and latency in `agent_log.csv`. Re-test in Phase 2, when payer policies and examples grow the stable context.
 **Observed:** At first, consecutive identical runs showed no cache hits. The cause was simple: I was running an **older copy of the agent file** that didn't have the caching change. With the correct version, caching took effect: cost per run dropped **34% on Sonnet** ($0.00921 → $0.00610) and **27% on Haiku** ($0.00067 → $0.00049), averaged over 5 runs each. Savings are capped because output tokens (57–71% of cost) are never cached. See `results/phase0_summary.md`.
 **Diagnosis steps:** (1) Check the cache write/read columns. (2) Measure prompt size with `client.messages.count_tokens`. (3) Confirm the runs were less than 5 minutes apart and nothing in the prompt or tools changed.
-**Takeaway:** Caching pays for richer context, and richer context is what improves accuracy. Optimize when the numbers justify it. When a feature is turned on, verify that it actually takes effect: caching fails silently, so only the telemetry shows whether it's working. And confirm what's actually running before debugging the feature itself. The first "caching bug" was the wrong version of the file, the same lesson as release management in production.
+**Takeaway:** Caching doesn't change the agent's answers; it lowers the cost of repeated context. Those savings help fund agent enhancements, such as richer context (payer policies, code tables, worked examples) or additional lookups, without raising cost per denial. For example, they could pay for a lookup of the probability of appeal success from recent payer-specific outcomes (D-012). When a feature is turned on, verify that it actually takes effect: caching fails silently, so only the telemetry shows whether it's working. And confirm what's actually running before debugging the feature itself. The first "caching bug" was the wrong version of the file, the same lesson as release management in production.
 
 ### D-010: Keep raw telemetry out of version control; publish curated results
 **Date:** 2026-12-12
@@ -98,6 +97,7 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 
 ### D-012: Recourse is decided by recent payer-specific outcomes, not model judgment
 **Date:** 2026-12-12
+**Status:** Decided; implementation planned for Phases 1–2. Phase 0 keeps the original schema (boolean `appealable`, free-text `next_action` and `rationale`), and recourse guidance currently appears only in that free text.
 **Context:** On CO-29 (timely filing), Haiku consistently recommended reconsideration and Sonnet an appeal if the filing dates lined up. Both are defensible, because the right route is **payer-specific**. In practice, the best route is the one that has recently worked with that payer under similar conditions.
 **Decision:**
 1. Replace the boolean `appealable` with `appealable` (yes / no / conditional), `recourse` (appeal / reconsideration / corrected_claim / none), `recourse_condition` and `evidence`.
@@ -109,12 +109,14 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 **Trade-off:** More data to build and maintain (outcome history), in return for recommendations that are based on evidence, can be explained and adapt as payer behavior changes.
 **Takeaway:** When two capable models disagree, check whether the question can be answered from what they know. Here it couldn't: the answer depends on recent operational data. The agent's job is to retrieve and apply that evidence, not to guess. This approach is what turns a language model into decision support.
 
-### D-013: Treat output length as the main driver of latency and cost; report variability
-**Date:** 2026-12-12
+### D-013: Output length: keep the fuller rationale; report variability
+**Date:** 2026-12-12 (revised 2026-12-15)
 **Context:** Haiku was faster on lookup turns (short output) but slower on `record_triage` (long output), and it wrote about 80% more output overall. One uncached Haiku run had a spike in both output and latency on `record_triage`.
-**Decision:** (1) Tighten the output: one-sentence rationale, concise `next_action`, a lower `max_tokens`. (2) Report median and maximum alongside averages. (3) Log the `record_triage` content so outliers can be examined.
-**Observed:** Not yet measured. Output tightening is planned for Phase 1.
-**Takeaway:** For agents, output tokens are the main lever on cost and latency, and averages hide outliers.
+**Original decision:** Tighten the output (one-sentence rationale, concise `next_action`, lower `max_tokens`) to cut cost and latency.
+**Revised decision (2026-12-15):** Keep the fuller rationale and next-action guidance. Continue to (1) report median and maximum alongside averages and (2) save the full `record_triage` output so outliers can be examined (done in D-019).
+**Observed:** The hard-case runs showed the value of the longer output. The extra rationale was what made it possible to judge recourse quality between models (Haiku was preferred in 5 of 6 cases where they differed). With Haiku's rates, the cost of the longer output is minimal, and latency stayed comparable to Sonnet's.
+**Trade-off:** A highly experienced follow-up rep may not need the extra context. Less experienced reps, reviewers and evaluators benefit from it. A concise mode for experienced users is an option to revisit later.
+**Takeaway:** Output length is a cost lever, but not the only consideration. On a low-cost model, the explanation is worth more than the tokens it costs, because it's what makes the agent's recommendation reviewable and trustworthy. Averages also hide outliers, the same way an SLA average can hide the slow cases a person actually waits on.
 
 ### D-014: Expand the denial category list from 6 to 12 to match real RCM root causes
 **Date:** 2026-12-14
@@ -122,7 +124,7 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 **Decision:** Categories are now: authorization, referral, coding, billing_edit, eligibility, registration, coordination_of_benefits, wrong_payer, timely_filing, medical_necessity, documentation, patient_responsibility. *(billing_edit added 2026-12-14 for claims rejected as unprocessable for missing or invalid claim data, e.g. MA130, which are fixed by correcting and resubmitting rather than by recoding. referral added the same day for missing-referral denials such as CARC 288, tracked apart from authorization because the referring provider, not utilization management, resolves them.)* CARC lookup table extended with the new scenario codes.
 **Alternatives:** Map the new cases into the original 6 (e.g. COB → eligibility, documentation → coding). Rejected, for the same reason as D-012: forcing answers into a taxonomy that can't express them hides real differences in what needs to happen next.
 **Trade-off:** More categories mean more room for near-miss errors (e.g. registration vs. eligibility), in return for categories that point to distinct work queues and fixes.
-**Takeaway:** The taxonomy is a product decision, not a technical detail.
+**Takeaway:** The taxonomy is a product decision, not a technical detail. Categories should match the work queues and owners that act on them (front-end registration, COB, utilization management, HIM/documentation), so the agent's output can route work.
 
 ### D-015: Fix the tools, not the model: RARC lookup and code normalization
 **Date:** 2026-12-14
@@ -146,7 +148,7 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 
 ### D-017: Haiku 5.5 as the default triage model
 **Date:** 2026-12-15
-**Context:** Exercise 6 compared the models on 24 hard cases after the tool fixes (D-015), with an answer key finalized by an RCM expert.
+**Context:** Exercise 6 compared the models on 24 hard cases after the tool fixes (D-015), with an answer key reviewed and finalized by an experienced RCM professional.
 **Evidence:**
 - **Category accuracy:** equal (22/24 each with cache on, 23/24 each with cache off; 10/10 each on the original set).
 - **Recourse quality:** in the 6 cases where the models differed on appealability or category, Haiku's answer was preferred in 5. It gave more nuanced, justified guidance on appeal vs. reconsideration vs. corrected-claim resubmission.
@@ -167,7 +169,7 @@ A running record of design decisions, the trade-offs behind them, and what I'd t
 **Date:** 2026-12-15
 **Context:** The `record_triage` output existed only in memory. The terminal showed a formatted, pipe-delimited summary of 5 of the 7 fields, and `agent_log.csv` recorded only that `record_triage` was called. Inspecting the actual output meant printing it by hand.
 **Decision:** Append each run's full output to `triage_output.jsonl` (one JSON object per line: timestamp, `run_id`, model, input, results). Print the structured output in the terminal as well as the summary. The file is generated output and stays out of git.
-**Takeaway:** Keep the decision, its inputs and its cost together and traceable. `run_id` joins each recommendation to its telemetry. This is what an audit trail and a future worklist or dashboard will need. Categories should match the work queues and owners that act on them (front-end registration, COB, utilization management, HIM/documentation), so the agent's output can route work. The same principle applies to SLAs: an average that looks fine can hide the slow cases a person actually waits on.
+**Takeaway:** Keep the decision, its inputs and its cost together and traceable. `run_id` joins each recommendation to its telemetry. This is what an audit trail and a future worklist or dashboard will need.
 
 ---
 

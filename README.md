@@ -65,7 +65,7 @@ It's also a hands-on way for me to learn agent architecture. I come from 20+ yea
 | Metric | Sonnet 5.5 | Haiku 5.5 |
 |---|---|---|
 | Category accuracy, 24 hard cases | 92–96% | 92–96% |
-| Recourse guidance preferred by expert (where models differed) | 1 of 6 | 5 of 6 |
+| Recourse guidance preferred in review (where models differed) | 1 of 6 | 5 of 6 |
 | Relative cost per denial | 1.0× | ~0.07× |
 | Latency | about the same | about the same |
 | Cost reduction from prompt caching | 34% | 27% |
@@ -93,7 +93,7 @@ python summarize_log.py agent_log.csv 1             # cost, tokens, latency by c
 | `eval_agent.py` | Runs labeled cases from Excel through one or more models and scores accuracy |
 | `summarize_log.py` | Rolls the telemetry log up into cost, tokens, turns and latency per configuration |
 | `eval_cases.xlsx` | 10 baseline denial scenarios (BCBS TN, Michigan Medicaid, Noridian/Medicare) |
-| `eval_cases_hard.xlsx` | 24 harder, expert-reviewed cases with label rationale |
+| `eval_cases_hard.xlsx` | 24 harder cases, reviewed by an experienced RCM professional, with label rationale |
 | `results/phase0_summary.md` | Phase 0 results and findings |
 | `DECISIONS.md` | Design decisions and trade-offs |
 
