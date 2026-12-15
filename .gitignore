@@ -11,3 +11,4 @@ eval_results_*.xlsx
 # results/: keep only the curated Markdown write-ups
 results/*
 !results/*.md
+DenialScenarios.xlsx
